@@ -13,6 +13,7 @@ autoload/
 
 .zshrc          # Main profile entry point
 README.md       # Documentation and setup instructions
+docs/           # User-facing documentation (one page per area, e.g. llama.md)
 ```
 
 ## Loading Scripts

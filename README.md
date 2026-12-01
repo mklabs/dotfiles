@@ -21,11 +21,27 @@ Personal zsh configuration for macOS with Starship prompt, fzf, and utility func
 autoload/
 ├── init/        # Core init: Starship, fzf, yazi
 ├── completions/ # Tab completion definitions
-├── utils/       # Utility functions (htmlq, pomodoro, nvim)
+├── utils/       # Utility functions (see Utilities below)
 └── after/       # Post-init: zoxide, aliases
 ```
 
-Scripts load automatically from `.zshrc`.
+Docs live in `docs/`. Scripts load automatically from `.zshrc`.
+
+## Utilities
+
+| File | Commands | What |
+|---|---|---|
+| `eza.zsh` | `lls`, `ll`, `lll`, `tree` | eza listings; `tree` shadows the `tree` binary |
+| `htmlq.zsh` | `htmlqq`, `htmlqqt` | query HTML with htmlq |
+| `llama.cpp.zsh` | `lc` | local llama.cpp serving — see [docs/llama.md](docs/llama.md) |
+| `nvim.zsh` | `nvc`, `nvk`, `nvl`, `nva`, `nvmk` | Neovim with alternate `NVIM_APPNAME` configs |
+| `opencode.zsh` | `cmm`, `cmmr`, `cmtui`, `cmtuir`, `oc-help` | AI-generated commit messages |
+| `pomodoro.zsh` | `work`, `rest` | 60/10 minute timers with notifications |
+| `try.zsh` | `jt` | experiment navigator for the local archive (needs `just`) |
+| `tv.zsh` | `tv` | television shell integration and completion |
+
+`lc help` documents the serving command at runtime; each script's header
+documents the rest.
 
 ## Debugging
 
