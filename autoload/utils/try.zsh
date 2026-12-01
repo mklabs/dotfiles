@@ -13,4 +13,4 @@
 #   jt root
 #   jt -
 
-eval "$(just --justfile "$HOME/dev/temp/justfile" try init --zsh)"
+eval "$(just --justfile "$HOME/dev/temp/justfile" try init --zsh --completion combined)"
