@@ -25,7 +25,7 @@ already listening on the port first.
 | Command | Does |
 |---|---|
 | `lc use main` | start Flash-Next, 3 slots, 384 K shared pool |
-| `lc use subagent` | start 35B-A3B, 4 slots, 512 K shared pool |
+| `lc use subagent` | start 35B-A3B, 2 slots, 512 K shared pool |
 | `lc status` | model id, context, params, size, token and slot counters |
 | `lc stop` | TERM the server, KILL after ~15 s if needed |
 | `lc bench` | `llama-bench` pp512/tg128 over the cached quants |
@@ -39,7 +39,7 @@ Extra arguments after the profile are passed through to `llama-server`, so
 | Profile | Model | Slots / pool | Decode | Resident |
 |---|---|---|---|---|
 | `main` | Qwen3.8-Flash-Next `UD-Q3_K_XL` (125 B MoE + 51 B engram, 6 B active) | 3 × up to 128 K, 384 K shared | ~44 t/s | ~62 GiB |
-| `subagent` | Qwen3.6-35B-A3B `UD-Q8_K_XL` (3 B active) | 4 × up to 128 K, 512 K shared | ~83 t/s single, ~153 t/s at 4 streams | ~39 GiB |
+| `subagent` | Qwen3.6-35B-A3B `UD-Q8_K_XL` (3 B active) | 2 × up to 128 K, 512 K shared | ~83 t/s single, ~95 t/s at 2 streams | ~39 GiB |
 
 Which one:
 
@@ -47,7 +47,7 @@ Which one:
   context, real reasoning. The engram table is lazily mmapped (`-lzm on`), which
   is what keeps a 125 B model at 62 GiB.
 - **`subagent`** when a cloud model orchestrates and this machine only executes
-  parallel workers. Four slots, low reasoning effort, cheap prefill.
+  parallel workers. Two slots, low reasoning effort, cheap prefill.
 
 Do not run both: 62 + 39 GiB plus macOS does not fit in 128 GiB.
 

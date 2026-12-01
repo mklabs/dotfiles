@@ -91,7 +91,7 @@ USAGE
 
 PROFILES
   main      Qwen3.8-Flash-Next  UD-Q3_K_XL   3 slots  384K pool  ~44 t/s  62 GiB
-  subagent  Qwen3.6-35B-A3B     UD-Q8_K_XL   4 slots  512K pool  ~83 t/s  39 GiB
+  subagent  Qwen3.6-35B-A3B     UD-Q8_K_XL   2 slots  512K pool  ~83 t/s  39 GiB
 
 ENVIRONMENT
   LLAMA_PORT        default 8080
@@ -117,7 +117,7 @@ USAGE
 
   main      Flash-Next, you drive it directly. 3 slots, 384K pool,
             medium reasoning effort, no preserved thinking.
-  subagent  35B-A3B for cloud-orchestrated workers. 4 slots, 512K pool,
+  subagent  35B-A3B for cloud-orchestrated workers. 2 slots, 512K pool,
             low reasoning effort with a 4K thinking budget.
 
 Any server already listening on $LLAMA_PORT is stopped first. Arguments after
@@ -142,7 +142,7 @@ EOF
       cat <<'EOF'
 lc use subagent — 35B-A3B (Mode B)
 
-Mode B: a cloud orchestrator plans, this box runs subagents. 4 slots, 512K
+Mode B: a cloud orchestrator plans, this box runs subagents. 2 slots, 512K
 shared pool, low reasoning effort with a 4K budget.
 
 USAGE
@@ -290,7 +290,7 @@ _lc_serve_main() {
 }
 
 # Mode B — a cloud orchestrator plans, this machine runs subagents.
-# 4 slots of up to 128K each (512K shared pool), low effort and a small thinking
+# 2 slots of up to 128K each (512K shared pool), low effort and a small thinking
 # budget so each subagent pays little reasoning tax.
 _lc_serve_subagent() {
   case "${1:-}" in
@@ -305,7 +305,7 @@ _lc_serve_subagent() {
     --alias qwen3.6-35b-a3b \
     -ngl 99 \
     -fa on \
-    -np 4 \
+    -np 2 \
     --kv-unified \
     -c 524288 \
     -ctk q8_0 \

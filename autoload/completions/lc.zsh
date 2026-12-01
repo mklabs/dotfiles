@@ -13,7 +13,7 @@ _lc() {
   )
   profiles=(
     'main:Qwen3.8-Flash-Next (3 slots, 384K pool)'
-    'subagent:Qwen3.6-35B-A3B (4 slots, 512K pool)'
+    'subagent:Qwen3.6-35B-A3B (2 slots, 512K pool)'
   )
 
   if (( CURRENT == 2 )); then
