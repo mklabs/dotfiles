@@ -290,7 +290,7 @@ _lc_serve_main() {
 }
 
 # Mode B — a cloud orchestrator plans, this machine runs subagents.
-# 2 slots of up to 128K each (512K shared pool), low effort and a small thinking
+# 2 slots of up to 256K each (512K shared pool), low effort and a small thinking
 # budget so each subagent pays little reasoning tax.
 _lc_serve_subagent() {
   case "${1:-}" in

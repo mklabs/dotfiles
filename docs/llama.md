@@ -39,7 +39,7 @@ Extra arguments after the profile are passed through to `llama-server`, so
 | Profile | Model | Slots / pool | Decode | Resident |
 |---|---|---|---|---|
 | `main` | Qwen3.8-Flash-Next `UD-Q3_K_XL` (125 B MoE + 51 B engram, 6 B active) | 3 × up to 128 K, 384 K shared | ~44 t/s | ~62 GiB |
-| `subagent` | Qwen3.6-35B-A3B `UD-Q8_K_XL` (3 B active) | 2 × up to 128 K, 512 K shared | ~83 t/s single, ~95 t/s at 2 streams | ~39 GiB |
+| `subagent` | Qwen3.6-35B-A3B `UD-Q8_K_XL` (3 B active) | 2 × up to 256 K, 512 K shared | ~83 t/s single, ~95 t/s at 2 streams | ~39 GiB |
 
 Which one:
 
@@ -60,6 +60,73 @@ Do not run both: 62 + 39 GiB plus macOS does not fit in 128 GiB.
 
 The model id in a request must match the loaded alias; changing profiles changes
 the id.
+
+## Opencode integration
+
+[opencode](https://opencode.ai) reaches the same endpoint through its
+`openai-compatible` provider. This is the subset of
+`~/.config/opencode/opencode.jsonc` that wires the two profiles in; the rest of
+the file is opencode-global.
+
+```jsonc
+{
+  "providers": {
+    "llama.cpp-macstudio": {
+      "name": "llama-server (macstudio)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://localhost:8080/v1",
+        "apiKey": "{env:LLAMA_API_KEY}",
+        "headerTimeout": 900000,
+        "chunkTimeout": 900000
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "maxTokensField": "max_tokens",
+        "supportsPromptCacheKey": false
+      },
+      "models": {
+        "qwen3.8-flash-next": {
+          "name": "macstudio qwen3.8-flash-next",
+          "limit": { "context": 262144, "output": 65536 }
+        },
+        "qwen3.6-35b-a3b": {
+          "name": "macstudio qwen3.6-35b-a3b",
+          "limit": { "context": 262144, "output": 65536 }
+        }
+      }
+    }
+  },
+  "agents": {
+    "local-coder": {
+      "mode": "subagent",
+      "model": "llama.cpp-macstudio/qwen3.6-35b-a3b",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "steps": 40
+    },
+    "local-coder-deep": {
+      "mode": "subagent",
+      "model": "llama.cpp-macstudio/qwen3.8-flash-next",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "steps": 60
+    }
+  }
+}
+```
+
+- **`{env:LLAMA_API_KEY}`** resolves to the same bearer token `lc` serves with,
+  so the key stays in one file.
+- **`limit.context` is a hard cap opencode enforces per model.** It must not
+  exceed the per-slot context the server was started with: `lc use subagent`
+  gives 2 × 256 K, while `lc use main` currently gives 3 × 128 K from
+  `-c 393216` (raise to `786432` for 3 × 256 K). `output` is carved out of that
+  budget, so `context: 262144, output: 65536` leaves ~192 K of input room.
+- **`headerTimeout` / `chunkTimeout` of 15 min** cover a cold 256 K prefill,
+  which can take minutes on the 35B.
+- **Omit the top-level `"model"`** (or point it at a local model) so a mode
+  switch does not fall back to a cloud default.
 
 ## Environment
 
