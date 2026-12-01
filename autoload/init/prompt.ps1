@@ -24,8 +24,14 @@ Import-Module Terminal-Icons
 # PSReadLine
 # https://github.com/PowerShell/PSReadLine
 Set-PSReadLineOption -EditMode Emacs
-Set-PSReadLineOption -PredictionSource History
-Set-PSReadLineOption -PredictionViewStyle ListView
+
+# Prediction needs a terminal. With redirected output (CI, captured scripts)
+# PSReadLine warns that virtual terminal processing is unavailable, so only
+# enable it for an interactive console.
+if (-not [Console]::IsOutputRedirected) {
+  Set-PSReadLineOption -PredictionSource History
+  Set-PSReadLineOption -PredictionViewStyle ListView
+}
 
 # Fzf
 # https://github.com/junegunn/fzf
