@@ -85,6 +85,7 @@ Requires `$env:KASA_USERNAME` and `$env:KASA_PASSWORD`.
 | Command | Description | Source |
 |---------|-------------|--------|
 | `ffc [--name N] [--output P] [--list] [--fuzzy] [--audio] [--max-size MB] [--crf N]` | Convert the latest OBS MKV (`W:\Media\OBS\<yyyy-MM>`) to a share-friendly MP4: HDR->SDR tone-map, 8-bit H.264 High (never Hi10P), `+faststart`, two-pass sized to `--max-size` (default 10 MB); audio stripped unless `--audio` | `utils/ffmpeg.ps1` |
+| `ffsplit [--name N] [--output DIR] [--list] [--fuzzy] [--audio] [--max-size MB] [--parts N] [--segment S] [--crf N] [--snap] [--force]` | Slice the latest OBS MKV into `part01.mp4…` in `<stem>_split\`, each part encoded with `ffc`'s settings and two-pass sized so no part exceeds `--max-size` (default 10 MB); `--segment` sets seconds per part (default 20), `--parts` overrides the count, `--snap` moves cuts onto speech pauses, `--force` overwrites | `utils/ffmpeg.ps1` |
 | `htmlqq <url> <selector> [theme]` | `curl` + `htmlq` + `bat` (Nord theme) for a selector | `utils/htmlq.ps1` |
 | `htmlqqt <url> <selector>` | Same, but pick the bat theme via fzf | `utils/htmlq.ps1` |
 | `work [minutes=30]` | Pomodoro work timer, toast notification when done | `utils/pomodoro.ps1` |
