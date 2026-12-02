@@ -21,11 +21,11 @@ Get-PSReadLineKeyHandler -Unbound            # keys still free
 | `Ctrl+f` | PSFzf provider select: run fzf on the current token (files, directories, history, …) | `ForwardChar` | `init/prompt.ps1` |
 | `Ctrl+r` | PSFzf reverse-history search through the PSReadLine history | `ReverseSearchHistory` | `init/prompt.ps1` |
 | `Ctrl+t` | tv smart autocomplete for the current command line | `SwapCharacters` | `utils/tv.ps1` |
-| `Ctrl+Shift+O` | Fuzzy-search opencode prompt history and replace the buffer with the selected prompt (`och`) | *(added — plain `Ctrl+O` stays `AcceptAndGetNext`)* | `utils/opencode-history.ps1` |
+| `Ctrl+Alt+O` | Fuzzy-search opencode prompt history and replace the buffer with the selected prompt (`och`) | *(added — `Ctrl+O`, `Ctrl+Shift+O` and `Alt+O` stay untouched)* | `utils/opencode-history.ps1` |
 
 Notes:
 
-- The `och` handler is declared as `-Chord 'Ctrl+O'`, but the capital `O` makes it **`Ctrl+Shift+O`**. Plain `Ctrl+O` still runs PSReadLine's `AcceptAndGetNext`.
+- The `och` handler is declared as `-Chord 'Ctrl+Alt+o'`; the lowercase `o` keeps Shift out of the chord (an uppercase letter would mean `Ctrl+Alt+Shift+O`). On layouts where AltGr maps to Ctrl+Alt, `AltGr+O` triggers it too.
 - PSFzf's other defaults (`Alt+c` set-location, `Alt+a` history-argument search, `Tab` completion) are **not** active: those keys were already bound when the module loaded, and the profile only overrides the provider and reverse-history chords.
 
 ## Default Emacs bindings
@@ -169,4 +169,4 @@ Type to filter the list, `F2` toggles inline/list, and `F4` opens the full toolt
   ```
 - Use lowercase letters unless you actually mean Shift (`Ctrl+o`, not `Ctrl+O`).
 - Check the result with `Get-PSReadLineKeyHandler -Bound`.
-- Update the **Key bindings** table in `COMMANDS.md` and this page in the same change.
+- Update the **Key bindings** table in `docs/commands.md` and this page in the same change.

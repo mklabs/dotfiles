@@ -27,14 +27,14 @@ Workflow:
 
 | Command | Description |
 |---------|-------------|
-| `l`, `ll`, `lll`, `tree` | eza-based listings |
+| `lls` (`ls`), `ll`, `lll`, `tree` | eza-based listings |
 | `tapo [light\|tv] <cmd>` | Control Tapo/Kasa devices |
-| `bulb <cmd>` | Light shortcuts (toggle, on, off, dimm, brighten) |
+| `bulb <cmd>` | Light shortcuts (`state`, `info`, `on`, `off`, `dimm`/`down`, `brighten`/`up`); no argument toggles |
 | `nvim` | Neovim editor |
 | `lg` | lazygit |
 | `z <dir>` | zoxide smart cd |
-| `occ`, `ocm`, `cmo` | Commit message helpers via opencode |
-| `och` | Fuzzy-search opencode prompt history (`Ctrl+Shift+O` in the prompt) |
+| `cmm`, `cmmr`, `cmtui`, `cmtuir` | Commit message helpers via opencode |
+| `och` | Fuzzy-search opencode prompt history (`Ctrl+Alt+O` in the prompt) |
 
 See [`docs/keybindings.md`](docs/keybindings.md) for the full prompt key map (custom bindings plus the stock Emacs map).
 
@@ -46,9 +46,24 @@ External tools required:
 - **Terminal-Icons** - File icons
 - **posh-git** - Git status
 - **BurntToast** - Toast notifications
+- **bat** - `cat` replacement
+- **curl** - HTTP requests (`htmlqq`)
 - **eza** - Modern `ls` replacement
-- **zoxide** - Smart directory jumping
+- **fzf** - Fuzzy finder used by `och`, `pk`, `envpath`, `ocp`, …
+- **glow** - Renders `docs/commands.md` (`dotfiles-command`)
+- **GNU coreutils** - `ls`/`cp`/`rm`/… rewrites at the readline level
+- **htmlq** - HTML selector extraction (`htmlqq`)
+- **jq** - JSON parsing (`bulb`, `tapojson`)
+- **just** - `try` integration at startup
 - **kasa** - Tapo device control
+- **lazygit** - Git TUI (`lg`)
+- **llama.cpp** (`llama-server`) - `llama-qwen-test`
+- **nvim** - Editor (`vim`)
+- **Obsidian CLI** (`obsidian`) - `ocp`
+- **pdu** - Disk usage (`dd`)
+- **tv** - Smart autocomplete (`Ctrl+t`)
+- **yazi** - File manager (`y`)
+- **zoxide** - Smart directory jumping
 
 ## Debugging
 

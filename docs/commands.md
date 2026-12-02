@@ -7,7 +7,7 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 | Command | Description | Source |
 |---------|-------------|--------|
 | `dotfiles-help [-c]` | Compact list of all commands parsed from this file (flat by default, grouped by category with `-c`) | `utils/dotfiles-help.ps1` |
-| `dotfiles-command` | Render the full `COMMANDS.md` reference via `glow` | `utils/dotfiles-help.ps1` |
+| `dotfiles-command` | Render the full command reference (`docs/commands.md`) via `glow` | `utils/dotfiles-help.ps1` |
 
 ## File system & navigation
 
@@ -39,7 +39,7 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 | `cmtui` | Prefill the opencode TUI with a commit-message prompt (`opencode --prompt`) | `utils/opencode.ps1` |
 | `cmtuir` | Same as `cmtui`, prefixed with `/review` | `utils/opencode.ps1` |
 | `oc-help` | Show the `opencode.ps1` header (lines 1–23) via `bat` | `utils/opencode.ps1` |
-| `och` | Fuzzy-search opencode prompt history with fzf (`-Copy` copies, `-Query` seeds, `-NoShell` hides shell entries) | `utils/opencode-history.ps1` |
+| `och [-Query <text>] [-Copy] [-NoShell] [--help]` | Fuzzy-search opencode prompt history with fzf (`--help` prints usage) | `utils/opencode-history.ps1` |
 
 ## Editors
 
@@ -116,9 +116,9 @@ Requires `$env:KASA_USERNAME` and `$env:KASA_PASSWORD`.
 | `Ctrl+f` | PSFzf provider | `init/prompt.ps1` |
 | `Ctrl+r` | PSFzf reverse history | `init/prompt.ps1` |
 | `Ctrl+t` | tv smart autocomplete for the current command | `utils/tv.ps1` |
-| `Ctrl+Shift+O` | Fuzzy-search opencode prompt history (replaces the buffer); plain `Ctrl+O` stays `AcceptAndGetNext` | `utils/opencode-history.ps1` |
+| `Ctrl+Alt+O` | Fuzzy-search opencode prompt history (replaces the buffer); `Ctrl+O` and `Ctrl+Shift+O` are unaffected | `utils/opencode-history.ps1` |
 
-Full Emacs-mode reference, including every stock PSReadLine binding: [`docs/keybindings.md`](docs/keybindings.md).
+Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindings.md`](keybindings.md).
 
 ## Tab completions
 

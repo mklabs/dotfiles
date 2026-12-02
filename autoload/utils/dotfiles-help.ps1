@@ -1,8 +1,8 @@
-# dotfiles-command — render COMMANDS.md via glow
-# dotfiles-help — compact command list parsed from COMMANDS.md
+# dotfiles-command — render docs/commands.md via glow
+# dotfiles-help — compact command list parsed from docs/commands.md
 # https://github.com/charmbracelet/glow
 function dotfiles-command {
-  glow "$PSScriptRoot\..\..\COMMANDS.md"
+  glow "$PSScriptRoot\..\..\docs\commands.md"
 }
 
 function dotfiles-help {
@@ -10,7 +10,7 @@ function dotfiles-help {
     [switch]$Category
   )
 
-  $md = "$PSScriptRoot\..\..\COMMANDS.md"
+  $md = "$PSScriptRoot\..\..\docs\commands.md"
 
   $rows = [System.Collections.Generic.List[object]]::new()
   $section = $null

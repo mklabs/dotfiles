@@ -6,8 +6,14 @@
 #   ($XDG_STATE_HOME/opencode/prompt-history.jsonl, with a
 #   %LOCALAPPDATA%\opencode fallback on older setups)
 #
-# Each line is one JSON object: { "input": "...", "mode": "normal|shell",
-# "parts": [...] }. Newest entries are appended last, capped at 50.
+# Each line is one JSON object. Since OpenCode V2 the shape is:
+#
+#   { "text": "...", "files": [...], "agents": [...], "skills": [...],
+#     "pasted": [...], "mode": "normal|shell" }
+#
+# V1 used "input" instead of "text"; both are accepted. Prompts may contain
+# newlines, so entries are fed to fzf NUL-delimited (--read0) to keep each
+# prompt a single item. Newest entries are appended last, capped at 50.
 #
 # Functions:
 #
@@ -18,7 +24,7 @@
 #
 # Invoke-FzfOpencodeHistory — PSReadLine handler: opens fzf over past prompts,
 #         prefilled with the current input, and replaces the buffer with the
-#         selected prompt. Bound to Ctrl+Shift+O (like Ctrl+R for shell history).
+#         selected prompt. Bound to Ctrl+Alt+O (like Ctrl+R for shell history).
 
 function Get-OpencodeHistoryPath {
   $candidates = @()
@@ -49,11 +55,15 @@ function Get-OpencodeHistory {
   $previous = $null
   for ($i = $entries.Count - 1; $i -ge 0; $i--) {
     $entry = $entries[$i]
-    if (-not $entry -or [string]::IsNullOrWhiteSpace($entry.input)) { continue }
+    if (-not $entry) { continue }
+
+    # V2 renamed `input` to `text`; fall back so old lines still parse.
+    $text = if (-not [string]::IsNullOrWhiteSpace($entry.text)) { $entry.text } else { $entry.input }
+    if ([string]::IsNullOrWhiteSpace($text)) { continue }
     if ($ExcludeShell -and $entry.mode -eq "shell") { continue }
-    if ($entry.input -eq $previous) { continue }
-    $previous = $entry.input
-    $result.Add([pscustomobject]@{ Input = $entry.input; Mode = $entry.mode })
+    if ($text -eq $previous) { continue }
+    $previous = $text
+    $result.Add([pscustomobject]@{ Text = $text; Mode = $entry.mode })
   }
 
   $result
@@ -64,6 +74,50 @@ function Get-OpencodeHistorySpaceBelow {
   $windowTop = [Console]::WindowTop
   $cursorY = [Console]::CursorTop
   $windowHeight - ($cursorY - $windowTop)
+}
+
+# Run fzf over the entries and return the selected prompt (or $null).
+# Input and output are NUL-delimited so multi-line prompts stay one item.
+function Select-OpencodeHistoryEntry {
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory)][object[]]$Entries,
+    [string]$Query,
+    [string[]]$ExtraArgs = @()
+  )
+
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = "fzf"
+  $psi.UseShellExecute = $false
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $false
+  $psi.RedirectStandardInput = $true
+  $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+  $psi.StandardInputEncoding = [System.Text.Encoding]::UTF8
+  $psi.WorkingDirectory = $PWD.Path
+
+  $fzfArgs = @(
+    '--read0', '--print0', '--no-multi-line',
+    '--layout=reverse', '--border', '--height=40%', '--inline-info', '--bind=ctrl-r:toggle-sort'
+  ) + $ExtraArgs
+  foreach ($arg in $fzfArgs) { $psi.ArgumentList.Add($arg) }
+  if ($Query) {
+    $psi.ArgumentList.Add('--query')
+    $psi.ArgumentList.Add($Query)
+  }
+
+  $process = New-Object System.Diagnostics.Process
+  $process.StartInfo = $psi
+  $process.Start() | Out-Null
+
+  $stdin = $process.StandardInput
+  foreach ($entry in $Entries) { $stdin.Write($entry.Text + "`0") }
+  $stdin.Close()
+
+  $output = $process.StandardOutput.ReadToEnd()
+  $process.WaitForExit()
+
+  ($output -split "`0") | Where-Object { $_ } | Select-Object -First 1
 }
 
 function Invoke-FzfOpencodeHistory {
@@ -96,48 +150,35 @@ function Invoke-FzfOpencodeHistory {
       $scrollLines = $minHeight - $spaceBelow
     }
 
-    # Use .NET Process for explicit stream control so stdin feeds the entries,
-    # stdout is captured, and the fzf TUI renders to the console (stderr).
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = "fzf"
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $false
-    $psi.RedirectStandardInput = $true
-    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
-    $psi.StandardInputEncoding = [System.Text.Encoding]::UTF8
-    $psi.WorkingDirectory = $PWD.Path
-    $psi.ArgumentList.Add('--layout=reverse')
-    $psi.ArgumentList.Add('--border')
-    $psi.ArgumentList.Add('--height=40%')
-    $psi.ArgumentList.Add('--inline-info')
-    $psi.ArgumentList.Add('--bind=ctrl-r:toggle-sort')
-    $psi.ArgumentList.Add('--query')
-    $psi.ArgumentList.Add($currentPrompt)
-
-    $process = New-Object System.Diagnostics.Process
-    $process.StartInfo = $psi
-    $process.Start() | Out-Null
-
-    $stdin = $process.StandardInput
-    foreach ($entry in $entries) { $stdin.WriteLine($entry.Input) }
-    $stdin.Close()
-
-    $output = $process.StandardOutput.ReadToEnd().Trim()
-    $process.WaitForExit()
+    $selected = Select-OpencodeHistoryEntry -Entries $entries -Query $currentPrompt
 
     # Restore cursor to original position
     [Console]::CursorTop = $originalPromptY - $scrollLines
     [Console]::CursorLeft = $savedCursorX
 
-    if ($output) {
+    if ($selected) {
       # Replace entire line with the selected prompt
-      [Microsoft.PowerShell.PSConsoleReadLine]::Replace(0, $line.Length, $output)
+      [Microsoft.PowerShell.PSConsoleReadLine]::Replace(0, $line.Length, $selected)
     }
   }
   catch {
     Write-Debug "Opencode history fzf failed: $_"
   }
+}
+
+function Show-OchUsage {
+  Write-Host "och - fuzzy-search opencode prompt history with fzf"
+  Write-Host ""
+  Write-Host "Usage: och [-Query <text>] [-Copy] [-NoShell] [--help]"
+  Write-Host ""
+  Write-Host "  (no flags)      pick a prompt with fzf and print it"
+  Write-Host "  -Query <text>   seed the fzf query"
+  Write-Host "  -Copy           copy the selection to the clipboard instead of printing it"
+  Write-Host "  -NoShell        hide shell-mode entries (started with '!')"
+  Write-Host "  --help, -Help   show this help"
+  Write-Host ""
+  Write-Host "Multi-line prompts are printed whole. Ctrl+Alt+O in the prompt runs the"
+  Write-Host "same picker and replaces the current input."
 }
 
 function och {
@@ -150,13 +191,22 @@ function och {
     Copy the selected prompt to the clipboard instead of printing it.
   .PARAMETER NoShell
     Hide shell-mode entries (started with `!`).
+  .PARAMETER Help
+    Show usage.
   #>
   [CmdletBinding()]
   param(
     [string]$Query,
     [switch]$Copy,
-    [switch]$NoShell
+    [switch]$NoShell,
+    [switch]$Help
   )
+
+  # -Help and -h bind to $Help; --help arrives as the positional $Query.
+  if ($Help -or $Query -eq '--help' -or $Query -eq '-h') {
+    Show-OchUsage
+    return
+  }
 
   $entries = Get-OpencodeHistory -ExcludeShell:$NoShell
   if ($entries.Count -eq 0) {
@@ -164,10 +214,7 @@ function och {
     return
   }
 
-  $fzfArgs = @('--layout=reverse', '--border', '--height=40%', '--inline-info', '--bind=ctrl-r:toggle-sort')
-  if ($Query) { $fzfArgs += "--query=$Query" }
-
-  $selected = $entries.Input | fzf @fzfArgs
+  $selected = Select-OpencodeHistoryEntry -Entries $entries -Query $Query
   if (-not $selected) { return }
 
   if ($Copy) {
@@ -177,7 +224,8 @@ function och {
   $selected
 }
 
-# Bind Ctrl+Shift+O to fuzzy-search opencode prompts (like Ctrl+R for shell history)
-Set-PSReadLineKeyHandler -Chord 'Ctrl+O' -ScriptBlock {
+# Bind Ctrl+Alt+O to fuzzy-search opencode prompts (like Ctrl+R for shell history)
+# The lowercase 'o' matters: an uppercase letter in a chord means Shift.
+Set-PSReadLineKeyHandler -Chord 'Ctrl+Alt+o' -ScriptBlock {
   Invoke-FzfOpencodeHistory
 }
