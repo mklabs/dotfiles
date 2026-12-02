@@ -109,13 +109,15 @@ Requires `$env:KASA_USERNAME` and `$env:KASA_PASSWORD`.
 
 ## Key bindings
 
-| Binding | Action | Source |
+| Binding | Description | Source |
 |---------|--------|--------|
 | `Ctrl+d` | Delete char, or exit the session at an empty prompt | `init/init.ps1` |
 | `Ctrl+f` | PSFzf provider | `init/prompt.ps1` |
 | `Ctrl+r` | PSFzf reverse history | `init/prompt.ps1` |
 | `Ctrl+t` | tv smart autocomplete for the current command | `utils/tv.ps1` |
-| `Ctrl+o` | Fuzzy-search opencode prompt history (replaces the buffer) | `utils/opencode-history.ps1` |
+| `Ctrl+Shift+O` | Fuzzy-search opencode prompt history (replaces the buffer); plain `Ctrl+O` stays `AcceptAndGetNext` | `utils/opencode-history.ps1` |
+
+Full Emacs-mode reference, including every stock PSReadLine binding: [`docs/keybindings.md`](docs/keybindings.md).
 
 ## Tab completions
 

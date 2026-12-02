@@ -18,7 +18,7 @@
 #
 # Invoke-FzfOpencodeHistory — PSReadLine handler: opens fzf over past prompts,
 #         prefilled with the current input, and replaces the buffer with the
-#         selected prompt. Bound to Ctrl+O (like Ctrl+R for shell history).
+#         selected prompt. Bound to Ctrl+Shift+O (like Ctrl+R for shell history).
 
 function Get-OpencodeHistoryPath {
   $candidates = @()
@@ -177,7 +177,7 @@ function och {
   $selected
 }
 
-# Bind Ctrl+O to fuzzy-search opencode prompts (like Ctrl+R for shell history)
+# Bind Ctrl+Shift+O to fuzzy-search opencode prompts (like Ctrl+R for shell history)
 Set-PSReadLineKeyHandler -Chord 'Ctrl+O' -ScriptBlock {
   Invoke-FzfOpencodeHistory
 }

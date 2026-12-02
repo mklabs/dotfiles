@@ -34,7 +34,9 @@ Workflow:
 | `lg` | lazygit |
 | `z <dir>` | zoxide smart cd |
 | `occ`, `ocm`, `cmo` | Commit message helpers via opencode |
-| `och` | Fuzzy-search opencode prompt history (`Ctrl+O` in the prompt) |
+| `och` | Fuzzy-search opencode prompt history (`Ctrl+Shift+O` in the prompt) |
+
+See [`docs/keybindings.md`](docs/keybindings.md) for the full prompt key map (custom bindings plus the stock Emacs map).
 
 ## Dependencies
 
