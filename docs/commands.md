@@ -51,6 +51,10 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 | `nvl` | `nvim` with `NVIM_APPNAME=nvim.lazy` | `utils/nvim.ps1` |
 | `nva` | `nvim` with `NVIM_APPNAME=nvim.advent` | `utils/nvim.ps1` |
 | `nvmk` | `nvim` with `NVIM_APPNAME=nvim.mklabs-advent` | `utils/nvim.ps1` |
+| `nvr` | `nvim` with `NVIM_APPNAME=nvim.rust` (LazyVim + rust-analyzer) | `utils/nvim.ps1` |
+| `nvapp <name>` | Launch `nvim` with `NVIM_APPNAME=<name>`; restores the previous value when nvim exits | `utils/nvim.ps1` |
+
+The `nv*` launchers restore `NVIM_APPNAME` on exit, so a later bare `nvim` still opens the default config.
 
 ## Windows Terminal
 
