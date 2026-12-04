@@ -37,6 +37,7 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 | `lg` | `lazygit` | `after/alias.ps1` |
 | `cm [-Copy]` | Commit message for staged changes (unstaged if none staged) on stdout only; `-Copy` copies it with `Set-Clipboard` | `utils/opencode.ps1` |
 | `cmr [-Copy]` | Same as `cm`, with the agent reviewing the changes first | `utils/opencode.ps1` |
+| `lazygit-cm` | Generate a `cm` message and open git's editor pre-filled (lazygit `<c-g>` binding) | `utils/lazygit.ps1` |
 | `cmtui` | Prefill the opencode TUI with a commit-message prompt (`opencode --prompt`) | `utils/opencode.ps1` |
 | `cmtuir` | Same as `cmtui`, prefixed with `/review` | `utils/opencode.ps1` |
 | `oc-help` | Show the `opencode.ps1` header (lines 1–24) via `bat` | `utils/opencode.ps1` |
