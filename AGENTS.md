@@ -30,10 +30,10 @@ No build, lint, or test framework. Verify changes by:
 
 - 2-space indent; comment header per file with upstream URL (e.g. `# https://starship.rs`); wrapper functions forward with `@args`; validate then `return` early.
 - Function names are lowercase single words (`lls`, `quake`, `tapo`) or lowercase-hyphenated (`oc-help`, `Invoke-Starship-PreCommand` for starship hooks).
-- **`Write-Error` is used intentionally for status/info output** in `autoload/utils/opencode.ps1` — it keeps stdout clean because these helpers pipe into `git commit --file -`. Do not "fix" these to `Write-Host`.
+- **`Write-Host` is used for status/info output** in `autoload/utils/opencode.ps1`; `Write-Error` is reserved for real failures. Both keep stdout clean for `cm | ...` and `git commit --file -`, but `Write-Host` avoids the red error record, `$Error` pollution, and aborts under `$ErrorActionPreference = 'Stop'`.
 - `autoload/utils/opencode-history.ps1` provides `och` (fuzzy-search opencode prompt history) and binds `Ctrl+Alt+O` via `Set-PSReadLineKeyHandler` (the chord is declared `'Ctrl+Alt+o'`, lowercase because an uppercase letter means Shift) — history lives in `~/.local/state/opencode/prompt-history.jsonl`.
 - `docs/commands.md` is the single source of truth for available commands. **Any change that adds, removes, or alters a function, alias, or key binding must update `docs/commands.md` in the same change.** Key-binding changes must also update `docs/keybindings.md`, the full PSReadLine reference. `dotfiles-command` (defined in `autoload/utils/dotfiles-help.ps1`) renders it as runtime help via `glow`; `dotfiles-help` parses the same file to print a compact command list (`-c` groups by category).
-- Keep the header comment block at the top of `autoload/utils/opencode.ps1` accurate: `oc-help` displays lines 1–23 of that file as runtime help via `bat`.
+- Keep the header comment block at the top of `autoload/utils/opencode.ps1` accurate: `oc-help` displays lines 1–24 of that file as runtime help via `bat`.
 - `autoload/utils/bat.ps1` removes the built-in `cat` alias before defining a `cat` function — follow that pattern when overriding an existing alias.
 
 ## Interactive shell quirks (relevant when verifying)

@@ -34,11 +34,11 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 |---------|-------------|--------|
 | `g` | `git` | `after/alias.ps1` |
 | `lg` | `lazygit` | `after/alias.ps1` |
-| `cmm` | Commit message for staged changes (unstaged if none staged) via `opencode mini --agent plan` | `utils/opencode.ps1` |
-| `cmmr` | Same as `cmm`, prefixed with `/review` so the agent reviews first | `utils/opencode.ps1` |
+| `cm [-Copy]` | Commit message for staged changes (unstaged if none staged) on stdout only; `-Copy` copies it with `Set-Clipboard` | `utils/opencode.ps1` |
+| `cmr [-Copy]` | Same as `cm`, with the agent reviewing the changes first | `utils/opencode.ps1` |
 | `cmtui` | Prefill the opencode TUI with a commit-message prompt (`opencode --prompt`) | `utils/opencode.ps1` |
 | `cmtuir` | Same as `cmtui`, prefixed with `/review` | `utils/opencode.ps1` |
-| `oc-help` | Show the `opencode.ps1` header (lines 1–23) via `bat` | `utils/opencode.ps1` |
+| `oc-help` | Show the `opencode.ps1` header (lines 1–24) via `bat` | `utils/opencode.ps1` |
 | `och [-Query <text>] [-Copy] [-NoShell] [--help]` | Fuzzy-search opencode prompt history with fzf (`--help` prints usage) | `utils/opencode-history.ps1` |
 
 ## Editors
