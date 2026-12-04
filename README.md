@@ -51,7 +51,7 @@ External tools required:
 - **eza** - Modern `ls` replacement
 - **fzf** - Fuzzy finder used by `och`, `pk`, `envpath`, `ocp`, …
 - **glow** - Renders `docs/commands.md` (`dotfiles-command`)
-- **GNU coreutils** - `ls`/`cp`/`rm`/… rewrites at the readline level
+- **GNU coreutils** - `ls`/`cp`/`rm`/… rewrites at the readline level (run `coreutils-detach` after upgrades)
 - **htmlq** - HTML selector extraction (`htmlqq`)
 - **jq** - JSON parsing (`bulb`, `tapojson`)
 - **just** - `try` integration at startup

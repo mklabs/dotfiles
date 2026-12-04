@@ -27,6 +27,7 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 | `which <cmd>` | Print the resolved path of a command | `utils/which.ps1` |
 | `dd` | Disk usage via `pdu --top-down -d 2` (binary format) | `utils/pdu.ps1` |
 | `la`, `ls`, `cp`, `rm`, … | GNU coreutils commands, rewritten to `coreutils\cmd\*.cmd` at the readline level | `utils/core-utils.ps1` |
+| `coreutils-detach [-Path]` | Strip the installer-injected coreutils block from the profile, leaving `utils/core-utils.ps1` as the source | `utils/coreutils-detach.ps1` |
 
 ## Git & commit helpers
 
