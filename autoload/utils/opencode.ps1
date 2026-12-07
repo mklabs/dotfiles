@@ -18,13 +18,19 @@
 #
 # cmtuir      — Same as cmtui, but prefixed with /review.
 #
-# oc-help     — Print lines 1–24 of this file via bat.
+# Model       — cm/cmr run headless on opencode/deepseek-v4.1-flash-free;
+#               set $env:OC_COMMIT_MODEL to override. cmtui/cmtuir use the
+#               configured default model.
+#
+# oc-help     — Print lines 1–28 of this file via bat.
 #
 # `opencode run --format json` streams events as JSON lines, so only the final
 # assistant message reaches stdout.
 
 function oc-commit-message {
   param([switch]$Review)
+
+  $model = if ($env:OC_COMMIT_MODEL) { $env:OC_COMMIT_MODEL } else { 'opencode/deepseek-v4.1-flash-free' }
 
   $prompt = if ($Review) {
     "/review Review the staged changes, then write a git commit message. Output only the commit message: one concise subject line, then an optional short body describing the most important changes."
@@ -34,8 +40,8 @@ function oc-commit-message {
 
   $prompt += " Use conventional-commit style when it fits. Do not hard-wrap lines. Never use em dashes. No code fences, no quotes, no preamble, no explanation."
 
-  Write-Host 'Running: opencode run --format json --agent plan' -ForegroundColor DarkGray
-  $lines = opencode run --format json --agent plan --archived "$prompt"
+  Write-Host "Running: opencode run --format json --agent plan --model $model" -ForegroundColor DarkGray
+  $lines = opencode run --format json --agent plan --archived --model $model "$prompt"
   if ($LASTEXITCODE -ne 0) {
     Write-Error "opencode failed (exit $LASTEXITCODE)"
     return
@@ -99,5 +105,5 @@ function cmtuir {
 }
 
 function oc-help {
-  bat "$PSScriptRoot\opencode.ps1" -r :24
+  bat "$PSScriptRoot\opencode.ps1" -r :28
 }
