@@ -5,16 +5,21 @@
 # names (llama-server, llama-bench, llama-cli) and their LLAMA_* environment.
 #
 #   lc use main       Flash-Next, you drive it directly (Mode A)
-#   lc use subagent   35B-A3B, a cloud orchestrator spawns workers (Mode B)
+#   lc use subagent   Qwen4-35B-A3B, a cloud orchestrator spawns workers (Mode B)
 #
 # Only one server runs at a time; `lc use` swaps them. API key is read from
 # LLAMA_API_KEY, falling back to $LLAMA_API_KEY_FILE (never committed).
 #
-# Measured on this machine (M4 Max, 128G, llama.cpp 1.1.0 b12774, Metal, fa on):
+# Measured on this machine (M4 Max, 128G, Metal, fa on):
 #   Flash-Next UD-Q3_K_XL   pp512 642 t/s   tg128 44.2 t/s   RSS 61.9 GiB (-lzm on)
 #                           KV 4.3 GiB @ 256K total (12 attn layers + QSA indexer)
-#   35B-A3B    UD-Q8_K_XL   pp512 1701 t/s  tg128 82.8 t/s  RSS 38.5 GiB
-#                           KV 10.4 KiB/token; 1/2/4 streams -> 77/110/153 tok/s aggregate
+#   Qwen4-35B-A3B UD-Q4_K_XL pp512 1353 t/s tg128 78.2 t/s  RSS 32.6 GiB @ 512K
+#                           MTP depth 1 -> 80.7 t/s; 1/2/4 streams -> 84/123/129
+#                           KV ~17 KiB/token; engram on SSD, 36 GB download
+#
+# Qwen4 uses the `qwen4exp` architecture, which is not in Homebrew's 1.1.1
+# build. Both profiles below run the same binary, so LLAMA_SERVER points at a
+# source build when one exists and falls back to PATH otherwise.
 #
 # Help: lc help [command]   Completion: autoload/completions/lc.zsh
 
@@ -24,6 +29,13 @@ LLAMA_API_KEY_FILE="${LLAMA_API_KEY_FILE:-$HOME/.config/llama/api_key}"
 LLAMA_LOG_DIR="${LLAMA_LOG_DIR:-$HOME/.cache/llama/logs}"
 
 export LLAMA_BASE_URL="${LLAMA_BASE_URL:-http://localhost:$LLAMA_PORT/v1}"
+
+# Qwen4 needs a llama.cpp built after 2026-12-03 (qwen4exp); Homebrew 1.1.1
+# predates it. Prefer a local source build, fall back to PATH.
+LLAMA_SERVER="${LLAMA_SERVER:-$HOME/dev/llama.cpp-master/build/bin/llama-server}"
+LLAMA_BENCH="${LLAMA_BENCH:-$HOME/dev/llama.cpp-master/build/bin/llama-bench}"
+[[ -x $LLAMA_SERVER ]] || LLAMA_SERVER=llama-server
+[[ -x $LLAMA_BENCH ]] || LLAMA_BENCH=llama-bench
 
 if [ -z "$LLAMA_API_KEY" ] && [ -f "$LLAMA_API_KEY_FILE" ]; then
   export LLAMA_API_KEY="$(<"$LLAMA_API_KEY_FILE")"
@@ -91,7 +103,7 @@ USAGE
 
 PROFILES
   main      Qwen3.8-Flash-Next  UD-Q3_K_XL   3 slots  384K pool  ~44 t/s  62 GiB
-  subagent  Qwen3.6-35B-A3B     UD-Q8_K_XL   2 slots  512K pool  ~83 t/s  39 GiB
+  subagent  Qwen4-35B-A3B       UD-Q4_K_XL   2 slots  512K pool  ~84 t/s  33 GiB
 
 ENVIRONMENT
   LLAMA_PORT        default 8080
@@ -117,8 +129,8 @@ USAGE
 
   main      Flash-Next, you drive it directly. 3 slots, 384K pool,
             medium reasoning effort, no preserved thinking.
-  subagent  35B-A3B for cloud-orchestrated workers. 2 slots, 512K pool,
-            low reasoning effort with a 4K thinking budget.
+  subagent  Qwen4-35B-A3B for cloud-orchestrated workers. 2 slots, 512K pool,
+            MTP draft depth 1, low reasoning effort with a 4K thinking budget.
 
 Any server already listening on $LLAMA_PORT is stopped first. Arguments after
 the profile name are passed through to llama-server. For its own help use:
@@ -140,16 +152,21 @@ EOF
       ;;
     subagent)
       cat <<'EOF'
-lc use subagent — 35B-A3B (Mode B)
+lc use subagent — Qwen4-35B-A3B (Mode B)
 
 Mode B: a cloud orchestrator plans, this box runs subagents. 2 slots, 512K
-shared pool, low reasoning effort with a 4K budget.
+shared pool, UD-Q4_K_XL with its 20B n-gram table left on SSD, MTP draft
+depth 1, low reasoning effort with a 4K budget.
 
 USAGE
   lc use subagent [llama-server args...]
 
-Stops any running server first. Expected: ~83 t/s single stream, ~153 t/s
-aggregate at 4 streams, ~39 GiB resident.
+Needs llama.cpp built after 2026-12-03 (the qwen4exp architecture). Set
+LLAMA_SERVER to that build, or keep it at
+~/dev/llama.cpp-master/build/bin/llama-server.
+
+Stops any running server first. Expected: ~84 t/s single stream, ~123 t/s
+at 2 streams, ~33 GiB resident, 512K context. MTP depth 2 and 3 are slower.
 EOF
       ;;
     status)
@@ -174,9 +191,9 @@ EOF
       cat <<'EOF'
 lc bench — raw throughput for cached quants
 
-Runs llama-bench -p 512 -n 128 -fa 1 -r 3 against every cached
-Flash-Next / 35B quant. Takes several minutes per model; the server
-does not need to be running.
+Runs llama-bench -p 512 -n 128 -fa 1 -r 3 against the cached Qwen4 Q4/Q8 and
+Flash-Next quants, using $LLAMA_BENCH. Takes several minutes per model; the
+server does not need to be running.
 EOF
       ;;
     *)
@@ -231,7 +248,8 @@ _lc_cmd_bench() {
   setopt local_options null_glob
   local -a models
   models=(
-    "$HOME"/.cache/huggingface/hub/models--unsloth--Qwen3.6-35B-A3B-GGUF/snapshots/*/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf
+    "$HOME"/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/*/UD-Q4_K_XL/*-00001-of-*.gguf
+    "$HOME"/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/*/UD-Q8_K_XL/*-00001-of-*.gguf
     "$HOME"/.cache/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/*/UD-Q3_K_XL/*-00001-of-*.gguf
   )
 
@@ -243,7 +261,9 @@ _lc_cmd_bench() {
   local m
   for m in $models; do
     echo "### ${m:t}"
-    llama-bench -m "$m" -p 512 -n 128 -fa 1 -r 3 2>&1 | grep -E '^\| (model|qwen|ggml)' || true
+    "$LLAMA_BENCH" -m "$m" -p 512 -n 128 -fa 1 -r 3 \
+      -lm mmap -lzm on -ot per_layer_token_embd=CPU 2>&1 |
+      grep -E '^\| (model|qwen|ggml)' || true
   done
 }
 
@@ -258,7 +278,7 @@ _lc_serve_main() {
   _lc_require_key || return 1
   _lc_stop_server
 
-  llama-server \
+  "$LLAMA_SERVER" \
     -hf unsloth/Qwen3.8-Flash-Next-GGUF:UD-Q3_K_XL \
     --alias qwen3.8-flash-next \
     -ngl 99 \
@@ -291,7 +311,9 @@ _lc_serve_main() {
 
 # Mode B — a cloud orchestrator plans, this machine runs subagents.
 # 2 slots of up to 256K each (512K shared pool), low effort and a small thinking
-# budget so each subagent pays little reasoning tax.
+# budget so each subagent pays little reasoning tax. The 20B engram table stays
+# on SSD (-lm mmap -lzm on -ot), and MTP drafts one token per step: depth 1 was
+# 9% faster here, depth 2 and 3 were slower.
 _lc_serve_subagent() {
   case "${1:-}" in
     -h|--help|help) _lc_help subagent; return 0 ;;
@@ -300,11 +322,16 @@ _lc_serve_subagent() {
   _lc_require_key || return 1
   _lc_stop_server
 
-  llama-server \
-    -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q8_K_XL \
-    --alias qwen3.6-35b-a3b \
+  "$LLAMA_SERVER" \
+    -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
+    --alias qwen4-35b-a3b \
     -ngl 99 \
     -fa on \
+    -lm mmap \
+    -lzm on \
+    -ot per_layer_token_embd=CPU \
+    --spec-type draft-mtp \
+    --spec-draft-n-max 1 \
     -np 2 \
     --kv-unified \
     -c 524288 \
@@ -312,9 +339,8 @@ _lc_serve_subagent() {
     -ctv q8_0 \
     -cram 16384 \
     --cache-idle-slots \
-    -ctxcp 2 \
     --image-min-tokens 1024 \
-    --temp 0.6 \
+    --temp 1.0 \
     --top-p 0.95 \
     --top-k 20 \
     --min-p 0.0 \

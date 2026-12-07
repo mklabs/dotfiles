@@ -25,7 +25,7 @@ already listening on the port first.
 | Command | Does |
 |---|---|
 | `lc use main` | start Flash-Next, 3 slots, 384 K shared pool |
-| `lc use subagent` | start 35B-A3B, 2 slots, 512 K shared pool |
+| `lc use subagent` | start Qwen4-35B-A3B, 2 slots, 512 K shared pool |
 | `lc status` | model id, context, params, size, token and slot counters |
 | `lc stop` | TERM the server, KILL after ~15 s if needed |
 | `lc bench` | `llama-bench` pp512/tg128 over the cached quants |
@@ -39,7 +39,7 @@ Extra arguments after the profile are passed through to `llama-server`, so
 | Profile | Model | Slots / pool | Decode | Resident |
 |---|---|---|---|---|
 | `main` | Qwen3.8-Flash-Next `UD-Q3_K_XL` (125 B MoE + 51 B engram, 6 B active) | 3 × up to 128 K, 384 K shared | ~44 t/s | ~62 GiB |
-| `subagent` | Qwen3.6-35B-A3B `UD-Q8_K_XL` (3 B active) | 2 × up to 256 K, 512 K shared | ~83 t/s single, ~95 t/s at 2 streams | ~39 GiB |
+| `subagent` | Qwen4-35B-A3B `UD-Q4_K_XL` (35 B MoE + 20 B engram, 3 B active) | 2 × up to 256 K, 512 K shared | ~84 t/s single, ~123 t/s at 2 streams | ~33 GiB |
 
 Which one:
 
@@ -49,12 +49,17 @@ Which one:
 - **`subagent`** when a cloud model orchestrates and this machine only executes
   parallel workers. Two slots, low reasoning effort, cheap prefill.
 
-Do not run both: 62 + 39 GiB plus macOS does not fit in 128 GiB.
+Do not run both: 62 + 33 GiB plus macOS does not fit in 128 GiB.
+
+`subagent` needs a llama.cpp built after 2026-12-03: Qwen4 uses the `qwen4exp`
+architecture, which Homebrew's 1.1.1 does not carry. `lc` uses `$LLAMA_SERVER`
+when it is executable, so point that at a source build (default
+`~/dev/llama.cpp-master/build/bin/llama-server`) and both profiles run it.
 
 ## Endpoint
 
 - Base URL: `http://<host>:8080/v1` (OpenAI-compatible)
-- Model ids: `qwen3.8-flash-next` and `qwen3.6-35b-a3b` (the `--alias` values)
+- Model ids: `qwen3.8-flash-next` and `qwen4-35b-a3b` (the `--alias` values)
 - Auth: `Authorization: Bearer $LLAMA_API_KEY`
 - Also exposed: `/v1/models`, `/props`, `/slots`, `/metrics`
 
@@ -90,9 +95,9 @@ the file is opencode-global.
           "name": "macstudio qwen3.8-flash-next",
           "limit": { "context": 262144, "output": 65536 }
         },
-        "qwen3.6-35b-a3b": {
-          "name": "macstudio qwen3.6-35b-a3b",
-          "limit": { "context": 262144, "output": 65536 }
+        "qwen4-35b-a3b": {
+          "name": "macstudio qwen4-35b-a3b",
+          "limit": { "context": 524288, "output": 65536 }
         }
       }
     }
@@ -100,8 +105,8 @@ the file is opencode-global.
   "agents": {
     "local-coder": {
       "mode": "subagent",
-      "model": "llama.cpp-macstudio/qwen3.6-35b-a3b",
-      "temperature": 0.6,
+      "model": "llama.cpp-macstudio/qwen4-35b-a3b",
+      "temperature": 1.0,
       "top_p": 0.95,
       "steps": 40
     },
