@@ -2,7 +2,7 @@
 
 This profile runs PSReadLine in **Emacs** mode (`autoload/init/prompt.ps1`). Every binding below is a PSReadLine key handler: the customized ones are installed by the autoload scripts, the rest are PSReadLine's stock Emacs map.
 
-Captured from PSReadLine 2.4.5 on PowerShell 7.6.10 (Windows). To list the live map in your shell:
+Captured from PSReadLine 2.4.5 on PowerShell 7.6.11 (Windows). To list the live map in your shell:
 
 ```powershell
 Get-PSReadLineKeyHandler -Bound | Sort-Object Key

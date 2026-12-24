@@ -58,16 +58,16 @@ Everything this PowerShell profile adds: functions, aliases, key bindings, and t
 
 The `nv*` launchers restore `NVIM_APPNAME` on exit, so a later bare `nvim` still opens the default config.
 
-## Windows Terminal
+## Rex terminal helpers
 
 | Command | Description | Source |
 |---------|-------------|--------|
-| `quake [cmd]` | Open / run a command in the `_quake` window (`wt -w _quake`) | `utils/windows-terminal.ps1` |
+| `quake [cmd]` | Toggle the top-pinned Rex Quick Terminal; with `cmd`, run it in Quick Terminal | `utils/windows-terminal.ps1` |
 | `q` | `quake` | `after/alias.ps1` |
-| `qtop` | `btop` in the quake window | `utils/windows-terminal.ps1` |
-| `floatingterm [cmd]` | Open / run a command in the floating window (`wt -w floating -f`) | `utils/windows-terminal.ps1` |
+| `qtop` | Run `btop` automatically in Rex Quick Terminal | `utils/windows-terminal.ps1` |
+| `floatingterm [cmd]` | Open a separate Rex window, or run a command in it | `utils/windows-terminal.ps1` |
 | `f` | `floatingterm` | `after/alias.ps1` |
-| `ftop` | `btop` in the floating window | `utils/windows-terminal.ps1` |
+| `ftop` | Run `btop` automatically in Rex Quick Terminal | `utils/windows-terminal.ps1` |
 
 ## Tapo / Kasa devices
 
@@ -90,7 +90,7 @@ Requires `$env:KASA_USERNAME` and `$env:KASA_PASSWORD`.
 
 | Command | Description | Source |
 |---------|-------------|--------|
-| `ffc [--name N] [--output P] [--list] [--fuzzy] [--audio] [--max-size MB] [--crf N]` | Convert the latest OBS MKV (`W:\Media\OBS\<yyyy-MM>`) to a share-friendly MP4: HDR->SDR tone-map, 8-bit H.264 High (never Hi10P), `+faststart`, two-pass sized to `--max-size` (default 10 MB); audio stripped unless `--audio` | `utils/ffmpeg.ps1` |
+| `ffc [--name N] [--output P] [--list] [--fuzzy] [--audio] [--max-size MB] [--crf N] [--help]` | Convert the latest OBS MKV (`W:\Media\OBS\<yyyy-MM>`) to a share-friendly MP4: HDR->SDR tone-map, 8-bit H.264 High (never Hi10P), `+faststart`, two-pass sized to `--max-size` (default 10 MB); audio stripped unless `--audio`; `--help`/`-h` prints usage | `utils/ffmpeg.ps1` |
 | `ffsplit [--name N] [--output DIR] [--list] [--fuzzy] [--audio] [--max-size MB] [--parts N] [--segment S] [--crf N] [--snap] [--force]` | Slice the latest OBS MKV into `part01.mp4…` in `<stem>_split\`, each part encoded with `ffc`'s settings and two-pass sized so no part exceeds `--max-size` (default 10 MB); `--segment` sets seconds per part (default 20), `--parts` overrides the count, `--snap` moves cuts onto speech pauses, `--force` overwrites | `utils/ffmpeg.ps1` |
 | `htmlqq <url> <selector> [theme]` | `curl` + `htmlq` + `bat` (Nord theme) for a selector | `utils/htmlq.ps1` |
 | `htmlqqt <url> <selector>` | Same, but pick the bat theme via fzf | `utils/htmlq.ps1` |
@@ -135,13 +135,61 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 | `git` | `completions/git.completions.ps1` (`posh-git`) |
 | `gh` | `completions/github.completions.ps1` |
 | `just` | `completions/just.ps1` |
+| `rex` | `completions/rex.ps1` (`rex completion powershell`, guarded by `Get-Command rex`) |
+| `starship` | `init/prompt.ps1` (`starship completions power-shell`) |
 | `winget` | `completions/winget.completions.ps1` |
 | `tv` | `utils/tv.ps1` (native argument completer) |
 | `choco` | `init/chocolatey.ps1` |
 
 ## Prompt & shell features
 
-- **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) — `init/prompt.ps1`
-- **Terminal-Icons** file/type icons — `init/prompt.ps1`
-- **PSReadLine** history prediction (ListView) — `init/prompt.ps1`
-- **just `try` integration** — runs `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` at startup — `utils/try.ps1`
+- **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) - `init/prompt.ps1`
+- **Terminal-Icons** file/type icons - `init/prompt.ps1`
+- **PSReadLine** history prediction (ListView; interactive consoles only) - `init/prompt.ps1`
+- **just `try` integration** - runs `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` at startup - `utils/try.ps1`
+
+## Dependencies
+
+PowerShell modules are vendored in `Modules/` at the repo root (the live user module path), so no `Install-Module` is needed:
+
+- **BurntToast** - toast notifications (`work`, `rest`)
+- **DockerCompletion** - `docker` completions
+- **posh-git** - `git` completions
+- **PSFzf** - `Ctrl+f` provider and `Ctrl+r` reverse-history search
+- **Terminal-Icons** - file and type icons
+
+External tools expected on `PATH`:
+
+- **bat** - `cat` replacement, previews, `oc-help`
+- **btop** - `qtop`, `ftop`
+- **curl** - `htmlqq`, `htmlqqt`
+- **eza** - `lls`/`ls`, `ll`, `lll`, `tree`
+- **ffmpeg**, **ffprobe** - `ffc`, `ffsplit`
+- **fzf** - `och`, `pk`, `envpath`, `ocp`, `htmlqqt`, `--fuzzy` pickers
+- **git** - `g`, `cm`, `cmr`, `lazygit-cm`
+- **glow** - `dotfiles-command`
+- **GNU coreutils** - `la`, `ls`, `cp`, `rm`, and other rewrites at the readline level (run `coreutils-detach` after upgrades)
+- **htmlq** - `htmlqq`, `htmlqqt`
+- **jq** - `bulb`, `tapojson`
+- **just** - `try` integration at startup
+- **kasa** (python-tapo) - `tapo`, `tapojson`, `bulb`
+- **lazygit** - `lg`, `lazygit-cm`
+- **llama.cpp** (`llama-server`) - `llama-qwen-test`
+- **nvim** - `vim`, `nv*` launchers
+- **Obsidian CLI** (`obsidian`) - `ocp`
+- **opencode** - `oc`, `cm`, `cmr`, `cmtui`, `cmtuir`
+- **pdu** - `dd`
+- **rex** - `quake`, `q`, `qtop`, `floatingterm`, `f`, `ftop`, and `rex` completions
+- **starship** - shell prompt
+- **tv** - `Ctrl+t` smart autocomplete
+- **yazi** - `y`
+- **zoxide** - `z`, `cd`
+
+CLIs with optional tab completions: `choco`, `deno`, `docker`, `gh`, `winget`; see Tab completions above.
+
+Environment variables:
+
+- `KASA_USERNAME`, `KASA_PASSWORD` - required by `tapo`, `tapojson`, `bulb`
+- `OC_COMMIT_MODEL` - optional override for the model used by `cm` and `cmr`
+- `EDITOR` or `git config core.editor` - editor opened by `lazygit-cm`
+- `DEBUG_PWSH` - set to any value to print per-script load timings (see README)

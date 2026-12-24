@@ -33,7 +33,7 @@ No build, lint, or test framework. Verify changes by:
 - **`Write-Host` is used for status/info output** in `autoload/utils/opencode.ps1`; `Write-Error` is reserved for real failures. Both keep stdout clean for `cm | ...` and `git commit --file -`, but `Write-Host` avoids the red error record, `$Error` pollution, and aborts under `$ErrorActionPreference = 'Stop'`.
 - `autoload/utils/opencode-history.ps1` provides `och` (fuzzy-search opencode prompt history) and binds `Ctrl+Alt+O` via `Set-PSReadLineKeyHandler` (the chord is declared `'Ctrl+Alt+o'`, lowercase because an uppercase letter means Shift) — history lives in `~/.local/state/opencode/prompt-history.jsonl`.
 - `docs/commands.md` is the single source of truth for available commands. **Any change that adds, removes, or alters a function, alias, or key binding must update `docs/commands.md` in the same change.** Key-binding changes must also update `docs/keybindings.md`, the full PSReadLine reference. `dotfiles-command` (defined in `autoload/utils/dotfiles-help.ps1`) renders it as runtime help via `glow`; `dotfiles-help` parses the same file to print a compact command list (`-c` groups by category).
-- Keep the header comment block at the top of `autoload/utils/opencode.ps1` accurate: `oc-help` displays lines 1–24 of that file as runtime help via `bat`.
+- Keep the header comment block at the top of `autoload/utils/opencode.ps1` accurate: `oc-help` displays lines 1-28 of that file as runtime help via `bat`.
 - `autoload/utils/bat.ps1` removes the built-in `cat` alias before defining a `cat` function — follow that pattern when overriding an existing alias.
 
 ## Interactive shell quirks (relevant when verifying)
@@ -43,9 +43,8 @@ The loaded shell is heavily remapped: `cd` → zoxide's `z`, `ls` → eza-based 
 ## Dependencies
 
 - PowerShell modules: vendored in `Modules/` (see above).
-- External binaries assumed on PATH: starship, eza, zoxide, bat, fzf, lazygit, nvim, `kasa` (python-tapo).
-- `tapo` requires `$env:KASA_USERNAME` / `$env:KASA_PASSWORD`.
+- External binaries and environment variables: full list in `docs/commands.md` under Dependencies.
 
 ## Commits
 
-Conventional-commit style, scope = autoload area or script name, e.g. `utils(ffmpeg): add ffc helper`, `completions: add just tab completion`, `opencode: cmmr function`. No PRs — commit directly to `windows`.
+Conventional-commit style, scope = autoload area or script name, e.g. `utils(ffmpeg): add ffc helper`, `completions: add just tab completion`, `opencode: cm function`. No PRs - commit directly to `windows`.
