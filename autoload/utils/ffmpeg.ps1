@@ -11,7 +11,7 @@
 #   - audio is always stripped unless --audio is passed
 #   - sources wider than 1920 are scaled down to 1920
 #
-# Flags: --name N  --output P  --list  --fuzzy  --audio  --max-size MB  --crf N
+# Flags: --name N  --output P  --list  --fuzzy  --audio  --max-size MB  --crf N  --help
 #
 # ffsplit is the multi-part variant: it cuts the same recording into N parts and
 # encodes every part with the settings above, each sized to fit under --max-size
@@ -173,6 +173,26 @@ function Get-ObsSilenceMidpoints {
 # --- ffc --------------------------------------------------------------------
 
 function ffc {
+  if ($args -contains '--help' -or $args -contains '-h') {
+    Write-Host @'
+ffc - convert the newest OBS MKV to a share-friendly MP4
+
+Usage:
+  ffc [options]
+
+Options:
+  --name N         Output filename stem (default: source name)
+  --output P       Output file or directory (default: alongside source)
+  --list           List this month's recordings and exit
+  --fuzzy          Pick a recording with fzf instead of the newest
+  --audio          Keep audio as AAC 160k stereo (stripped by default)
+  --max-size MB    Target output size in MB (default: 10)
+  --crf N          Quality mode (0-51) instead of a size target
+  -h, --help       Show this help
+'@
+    return
+  }
+
   $DefaultMaxSizeMB = 10
 
   $Name = $null
