@@ -6,7 +6,7 @@ Personal zsh configuration for macOS with Starship prompt, fzf, and utility func
 
 1. Install dependencies via Homebrew:
    ```
-   brew install starship fzf zsh-autosuggestions zsh-syntax-highlighting eza yazi caarlos0/tap/timer terminal-notifier zoxide
+   brew install starship fzf zsh-autosuggestions zsh-syntax-highlighting eza yazi caarlos0/tap/timer terminal-notifier zoxide bat jq ffmpeg just lazygit glow
    ```
 
 2. Clone to `~/.dotfiles` and symlink:
@@ -31,17 +31,26 @@ Docs live in `docs/`. Scripts load automatically from `.zshrc`.
 
 | File | Commands | What |
 |---|---|---|
+| `bat.zsh` | `cat` | pipe-friendly `bat -pp` wrapper |
+| `dotfiles-help.zsh` | `dotfiles-help`, `dotfiles-command` | compact command list / full docs via glow |
 | `eza.zsh` | `lls`, `ll`, `lll`, `tree` | eza listings; `tree` shadows the `tree` binary |
+| `ffmpeg.zsh` | `ffc`, `ffsplit` | OBS MKV to share-friendly MP4 / split parts |
 | `htmlq.zsh` | `htmlqq`, `htmlqqt` | query HTML with htmlq |
+| `lazygit.zsh` | `lazygit-cm` | commit message prefill for lazygit `<c-g>` — see [docs/lazygit.md](docs/lazygit.md) |
+| `listening.zsh` | `listening`, `pk` | list listening TCP ports / kill a picker selection |
 | `llama.cpp.zsh` | `lc` | local llama.cpp serving — see [docs/llama.md](docs/llama.md) |
-| `nvim.zsh` | `nvc`, `nvk`, `nvl`, `nva`, `nvmk` | Neovim with alternate `NVIM_APPNAME` configs |
-| `opencode.zsh` | `cmm`, `cmmr`, `cmtui`, `cmtuir`, `oc-help` | AI-generated commit messages |
+| `nvim.zsh` | `nvapp`, `nvc`, `nvk`, `nvl`, `nva`, `nvmk`, `nvr` | Neovim with alternate `NVIM_APPNAME` configs |
+| `obsidian.zsh` | `ocp` | fuzzy-copy files from the Obsidian vault |
+| `opencode.zsh` | `cm`, `cmr`, `cmtui`, `cmtuir`, `oc-help` | AI-generated commit messages |
+| `opencode-history.zsh` | `och` | fuzzy search opencode prompt history |
 | `pomodoro.zsh` | `work`, `rest` | 60/10 minute timers with notifications |
 | `try.zsh` | `jt` | experiment navigator for the local archive (needs `just`) |
 | `tv.zsh` | `tv` | television shell integration and completion |
 
-`lc help` documents the serving command at runtime; each script's header
-documents the rest.
+The full command reference lives in [docs/commands.md](docs/commands.md), with
+key bindings in [docs/keybindings.md](docs/keybindings.md). `lc help` documents
+the serving command at runtime; each script's header documents the rest.
+The profile exports `XDG_CONFIG_HOME="$HOME/.config"` (see `init/xdg.zsh`).
 
 ## Debugging
 

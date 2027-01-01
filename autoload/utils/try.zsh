@@ -10,7 +10,7 @@
 #   jt new <name> [description]
 #   jt mv <old> <new>
 #   jt rm <target>
-#   jt root
+#   jt root       # workspace root
 #   jt -
 
 eval "$(just --justfile "$HOME/dev/temp/justfile" try init --zsh --completion combined)"

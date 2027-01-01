@@ -1,20 +1,38 @@
 # Neovim variants
+# Launch nvim with a different NVIM_APPNAME without leaking it into the session.
+
+nvapp() {
+  local name="$1"
+  shift
+
+  if [[ -z "$name" ]]; then
+    echo "usage: nvapp <name> [nvim args...]" >&2
+    return 1
+  fi
+
+  NVIM_APPNAME="$name" nvim "$@"
+}
+
 nvc() {
-  NVIM_APPNAME='nvim.custom' nvim "$@"
+  nvapp nvim.custom "$@"
 }
 
 nvk() {
-  NVIM_APPNAME='nvim.kickstart' nvim "$@"
+  nvapp nvim.kickstart "$@"
 }
 
 nvl() {
-  NVIM_APPNAME='nvim.lazy' nvim "$@"
+  nvapp nvim.lazy "$@"
 }
 
 nva() {
-  NVIM_APPNAME='nvim.advent' nvim "$@"
+  nvapp nvim.advent "$@"
 }
 
 nvmk() {
-  NVIM_APPNAME='nvim.mklabs-advent' nvim "$@"
+  nvapp nvim.mklabs-advent "$@"
+}
+
+nvr() {
+  nvapp nvim.rust "$@"
 }
