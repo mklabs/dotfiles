@@ -19,7 +19,6 @@ if (-not $env:STARSHIP_CONFIG) {
   Remove-Variable starshipDir, defaultFlavor, defaultFile, savedFlavor, starshipConfig -ErrorAction SilentlyContinue
 }
 Invoke-Expression (_Get-GeneratedScript -Name 'starship-init' -Command 'starship' -Arguments @('init', 'powershell', '--print-full-init'))
-Invoke-Expression (_Get-GeneratedScript -Name 'starship-completions' -Command 'starship' -Arguments @('completions', 'power-shell'))
 
 # https://learn.microsoft.com/en-us/windows/terminal/tutorials/new-tab-same-directory
 function Invoke-Starship-PreCommand {

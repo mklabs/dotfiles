@@ -8,30 +8,34 @@ $Directories = @(
   'autoload/after'
 )
 
-foreach ($Dir in $Directories) {
-  Get-ChildItem $PSScriptRoot/$Dir | ForEach-Object { 
-    $AbsolutePath = (Resolve-Path $_).Path
+$Scripts = foreach ($Dir in $Directories) {
+  $DirPath = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot $Dir))
+  if ([System.IO.Directory]::Exists($DirPath)) {
+    $Entries = [System.IO.Directory]::GetFiles($DirPath, '*.ps1')
+    [Array]::Sort($Entries, [System.StringComparer]::OrdinalIgnoreCase)
+    $Entries
+  }
+}
 
-    # no DEBUG_PWSH environment variable set
-    if (-not $bUseDebug) {
-      . $AbsolutePath
-      return
-    }
-
-    # with DEBUG_PWSH environment variable set
+if (-not $bUseDebug) {
+  foreach ($Script in $Scripts) {
+    . $Script
+  }
+} else {
+  foreach ($Script in $Scripts) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    . $AbsolutePath
+    . $Script
     $sw.Stop()
 
     # show milliseconds with 3 decimal places
     $ms = '{0:N3}' -f ($sw.Elapsed.TotalMilliseconds)
-    echo "... Loaded $AbsolutePath in $ms ms"
+    Write-Output "... Loaded $Script in $ms ms"
   }
 }
 
 # Simpler one line version (but does not display debug info with $DEBUG_PWSH env variable)
 #
-# Get-ChildItem $PSScriptRoot/autoload/init | ForEach-Object { . (Resolve-Path $_).Path }
-# Get-ChildItem $PSScriptRoot/autoload/completions | ForEach-Object { . (Resolve-Path $_).Path }
-# Get-ChildItem $PSScriptRoot/autoload/utils | ForEach-Object { . (Resolve-Path $_).Path }
-# Get-ChildItem $PSScriptRoot/autoload/after | ForEach-Object { . (Resolve-Path $_).Path }
+# [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'autoload/init'), '*.ps1') | ForEach-Object { . $_ }
+# [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'autoload/completions'), '*.ps1') | ForEach-Object { . $_ }
+# [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'autoload/utils'), '*.ps1') | ForEach-Object { . $_ }
+# [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'autoload/after'), '*.ps1') | ForEach-Object { . $_ }
