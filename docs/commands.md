@@ -148,6 +148,12 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 - **PSReadLine** history prediction (ListView; interactive consoles only) - `init/prompt.ps1`
 - **just `try` integration** - runs `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` at startup - `utils/try.ps1`
 
+## Starship
+
+| Command | Description | Source |
+|---------|-------------|--------|
+| `starship-flavor [<name>] [-i\|--interactive] [-s\|--save]` | List, switch, or save the active Starship clock flavor; `-i` picks with fzf, `--save` writes `starship/default` | `utils/starship.ps1` |
+
 ## Dependencies
 
 PowerShell modules are vendored in `Modules/` at the repo root (the live user module path), so no `Install-Module` is needed:
@@ -193,4 +199,4 @@ Environment variables:
 - `OC_COMMIT_MODEL` - optional override for the model used by `cm` and `cmr`
 - `EDITOR` or `git config core.editor` - editor opened by `lazygit-cm`
 - `DEBUG_PWSH` - set to any value to print per-script load timings (see README)
-- `STARSHIP_CONFIG` - optional override for the Starship config path; defaults to `starship/pill-right.toml`
+- `STARSHIP_CONFIG` - optional override for the Starship config path; defaults to the flavor in `starship/default` (initially `pill-right`)

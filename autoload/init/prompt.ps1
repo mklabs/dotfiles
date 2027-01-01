@@ -4,7 +4,19 @@
 # https://starship.rs
 # https://github.com/starship/starship
 if (-not $env:STARSHIP_CONFIG) {
-  $env:STARSHIP_CONFIG = (Resolve-Path (Join-Path $PSScriptRoot '..\..\starship\pill-right.toml')).Path
+  $starshipDir = Join-Path $PSScriptRoot '..\..\starship'
+  $defaultFlavor = 'pill-right'
+  $defaultFile = Join-Path $starshipDir 'default'
+  if (Test-Path -LiteralPath $defaultFile) {
+    $savedFlavor = (Get-Content -LiteralPath $defaultFile -Raw).Trim()
+    if ($savedFlavor) { $defaultFlavor = $savedFlavor }
+  }
+  $starshipConfig = Join-Path $starshipDir "$defaultFlavor.toml"
+  if (-not (Test-Path -LiteralPath $starshipConfig)) {
+    $starshipConfig = Join-Path $starshipDir 'pill-right.toml'
+  }
+  $env:STARSHIP_CONFIG = (Resolve-Path -LiteralPath $starshipConfig).Path
+  Remove-Variable starshipDir, defaultFlavor, defaultFile, savedFlavor, starshipConfig -ErrorAction SilentlyContinue
 }
 Invoke-Expression (&starship init powershell)
 Invoke-Expression -Command $(starship completions power-shell | Out-String)
