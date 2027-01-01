@@ -1,3 +1,1 @@
-$env:JUST_COMPLETE = "powershell"
-just | Out-String | Invoke-Expression
-Remove-Item Env:\JUST_COMPLETE
+Invoke-Expression (_Get-GeneratedScript -Name 'just-completions' -Command 'just' -Environment @{ JUST_COMPLETE = 'powershell' })

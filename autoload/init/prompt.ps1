@@ -18,8 +18,8 @@ if (-not $env:STARSHIP_CONFIG) {
   $env:STARSHIP_CONFIG = (Resolve-Path -LiteralPath $starshipConfig).Path
   Remove-Variable starshipDir, defaultFlavor, defaultFile, savedFlavor, starshipConfig -ErrorAction SilentlyContinue
 }
-Invoke-Expression (&starship init powershell)
-Invoke-Expression -Command $(starship completions power-shell | Out-String)
+Invoke-Expression (_Get-GeneratedScript -Name 'starship-init' -Command 'starship' -Arguments @('init', 'powershell', '--print-full-init'))
+Invoke-Expression (_Get-GeneratedScript -Name 'starship-completions' -Command 'starship' -Arguments @('completions', 'power-shell'))
 
 # https://learn.microsoft.com/en-us/windows/terminal/tutorials/new-tab-same-directory
 function Invoke-Starship-PreCommand {

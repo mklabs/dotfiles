@@ -1,3 +1,3 @@
 if (Get-Command rex -ErrorAction SilentlyContinue) {
-  rex completion powershell | Out-String | Invoke-Expression
+  Invoke-Expression (_Get-GeneratedScript -Name 'rex-completions' -Command 'rex' -Arguments @('completion', 'powershell'))
 }
