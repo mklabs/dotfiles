@@ -146,7 +146,7 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 - **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) - `init/prompt.ps1`, config in `starship/` (see `starship/README.md` for the `right`/`pill`/`pill-right`/`minimal` clock flavors)
 - **Terminal-Icons** file/type icons - `init/prompt.ps1`
 - **PSReadLine** history prediction (ListView; interactive consoles only) - `init/prompt.ps1`
-- **just `try` integration** - runs `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` at startup - `utils/try.ps1`
+- **just `try` integration** - lazily loads `jt` on first use by running `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` - `utils/try.ps1`
 
 ## Starship
 
@@ -177,7 +177,7 @@ External tools expected on `PATH`:
 - **GNU coreutils** - `la`, `ls`, `cp`, `rm`, and other rewrites at the readline level (run `coreutils-detach` after upgrades)
 - **htmlq** - `htmlqq`, `htmlqqt`
 - **jq** - `bulb`, `tapojson`
-- **just** - `try` integration at startup
+- **just** - `try` integration (`jt`, loaded on first use)
 - **kasa** (python-tapo) - `tapo`, `tapojson`, `bulb`
 - **lazygit** - `lg`, `lazygit-cm`
 - **llama.cpp** (`llama-server`) - `llama-qwen-test`
