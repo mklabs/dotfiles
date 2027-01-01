@@ -1,7 +1,7 @@
 # Starship
 
 Each TOML file is a complete Starship config. `autoload/init/prompt.ps1` sets
-`STARSHIP_CONFIG` to `right.toml` when it is unset.
+`STARSHIP_CONFIG` to `pill-right.toml` when it is unset.
 
 - `right.toml` - right-aligned clock with a dotted leader (`$fill`)
 - `pill.toml` - rounded pill badge clock, inline at end of first line
@@ -22,7 +22,7 @@ zsh (macOS):
 export STARSHIP_CONFIG="$HOME/.dotfiles/starship/pill.toml"
 ```
 
-Use `pill-right.toml`, `minimal.toml`, or `right.toml` for the others. Reset to the default:
+Use `right.toml`, `pill.toml`, or `minimal.toml` for the others. Reset to the default:
 
 ```powershell
 Remove-Item Env:STARSHIP_CONFIG

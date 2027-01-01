@@ -4,7 +4,7 @@
 # https://starship.rs
 # https://github.com/starship/starship
 if (-not $env:STARSHIP_CONFIG) {
-  $env:STARSHIP_CONFIG = (Resolve-Path (Join-Path $PSScriptRoot '..\..\starship\right.toml')).Path
+  $env:STARSHIP_CONFIG = (Resolve-Path (Join-Path $PSScriptRoot '..\..\starship\pill-right.toml')).Path
 }
 Invoke-Expression (&starship init powershell)
 Invoke-Expression -Command $(starship completions power-shell | Out-String)

@@ -193,4 +193,4 @@ Environment variables:
 - `OC_COMMIT_MODEL` - optional override for the model used by `cm` and `cmr`
 - `EDITOR` or `git config core.editor` - editor opened by `lazygit-cm`
 - `DEBUG_PWSH` - set to any value to print per-script load timings (see README)
-- `STARSHIP_CONFIG` - optional override for the Starship config path; defaults to `starship/right.toml`
+- `STARSHIP_CONFIG` - optional override for the Starship config path; defaults to `starship/pill-right.toml`
