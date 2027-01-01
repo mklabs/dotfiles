@@ -4,18 +4,18 @@
 # https://starship.rs
 # https://github.com/starship/starship
 if (-not $env:STARSHIP_CONFIG) {
-  $starshipDir = Join-Path $PSScriptRoot '..\..\starship'
+  $starshipDir = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, '..\..\starship'))
   $defaultFlavor = 'pill-right'
-  $defaultFile = Join-Path $starshipDir 'default'
-  if (Test-Path -LiteralPath $defaultFile) {
-    $savedFlavor = (Get-Content -LiteralPath $defaultFile -Raw).Trim()
+  $defaultFile = [System.IO.Path]::Combine($starshipDir, 'default')
+  if ([System.IO.File]::Exists($defaultFile)) {
+    $savedFlavor = [System.IO.File]::ReadAllText($defaultFile).Trim()
     if ($savedFlavor) { $defaultFlavor = $savedFlavor }
   }
-  $starshipConfig = Join-Path $starshipDir "$defaultFlavor.toml"
-  if (-not (Test-Path -LiteralPath $starshipConfig)) {
-    $starshipConfig = Join-Path $starshipDir 'pill-right.toml'
+  $starshipConfig = [System.IO.Path]::Combine($starshipDir, "$defaultFlavor.toml")
+  if (-not [System.IO.File]::Exists($starshipConfig)) {
+    $starshipConfig = [System.IO.Path]::Combine($starshipDir, 'pill-right.toml')
   }
-  $env:STARSHIP_CONFIG = (Resolve-Path -LiteralPath $starshipConfig).Path
+  $env:STARSHIP_CONFIG = $starshipConfig
   Remove-Variable starshipDir, defaultFlavor, defaultFile, savedFlavor, starshipConfig -ErrorAction SilentlyContinue
 }
 Invoke-Expression (_Get-GeneratedScript -Name 'starship-init' -Command 'starship' -Arguments @('init', 'powershell', '--print-full-init'))
@@ -35,12 +35,17 @@ function Invoke-Starship-PreCommand {
 # https://github.com/devblackops/Terminal-Icons
 # Preload only the format file so file icons work immediately; the module itself
 # auto-loads on the first formatted file listing.
-$terminalIconsRoot = Join-Path $PSScriptRoot '..\..\Modules\Terminal-Icons'
-if (Test-Path -LiteralPath $terminalIconsRoot) {
-  $terminalIconsVersion = Get-ChildItem -LiteralPath $terminalIconsRoot -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+$terminalIconsRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, '..\..\Modules\Terminal-Icons'))
+if ([System.IO.Directory]::Exists($terminalIconsRoot)) {
+  $terminalIconsDirs = [System.IO.Directory]::GetDirectories($terminalIconsRoot)
+  $terminalIconsVersion = if ($terminalIconsDirs.Count -eq 1) {
+    $terminalIconsDirs[0]
+  } else {
+    $terminalIconsDirs | Sort-Object { [version][System.IO.Path]::GetFileName($_) } -Descending | Select-Object -First 1
+  }
   if ($terminalIconsVersion) {
-    $terminalIconsFormat = Join-Path $terminalIconsVersion.FullName 'Terminal-Icons.format.ps1xml'
-    if (Test-Path -LiteralPath $terminalIconsFormat) {
+    $terminalIconsFormat = [System.IO.Path]::Combine($terminalIconsVersion, 'Terminal-Icons.format.ps1xml')
+    if ([System.IO.File]::Exists($terminalIconsFormat)) {
       Update-FormatData -PrependPath $terminalIconsFormat
     }
   }

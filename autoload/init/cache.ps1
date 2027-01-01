@@ -7,44 +7,47 @@ function _Get-GeneratedScript {
     [Parameter(Mandatory)][string]$Name,
     [Parameter(Mandatory)][string]$Command,
     [string[]]$Arguments = @(),
-    [hashtable]$Environment = @{}
+    [hashtable]$Environment = $null
   )
 
-  $commandInfo = Get-Command -Name $Command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  $commandInfo = Get-Command -Name $Command -CommandType Application -ErrorAction SilentlyContinue
   if (-not $commandInfo) { return '' }
-  $source = if ($commandInfo.Source) { $commandInfo.Source } else { $commandInfo.Path }
+  if ($commandInfo -is [array]) { $commandInfo = $commandInfo[0] }
+  $source = $commandInfo.Source
   if (-not $source) { return '' }
 
+  $info = [System.IO.FileInfo]::new($source)
   $target = $source
-  try {
-    $resolved = [System.IO.File]::ResolveLinkTarget($source, $true)
-    if ($resolved) { $target = $resolved.FullName }
-  } catch { }
-
-  $item = [System.IO.FileInfo]::new($target)
-  if (-not $item.Exists) { $item = [System.IO.FileInfo]::new($source) }
-  $stamp = '{0}|{1}|{2}' -f $target.ToLowerInvariant(), $item.Length, $item.LastWriteTimeUtc.Ticks
-  $argText = [string]::Join([char]0, [string[]]$Arguments)
-  $envText = ''
-  if ($Environment -and $Environment.Count -gt 0) {
-    $envText = (($Environment.GetEnumerator() | Sort-Object Name | ForEach-Object { '{0}={1}' -f $_.Name, $_.Value }) -join [char]0)
+  if ($info.LinkTarget) {
+    try {
+      $resolved = [System.IO.File]::ResolveLinkTarget($source, $true)
+      if ($resolved) { $target = $resolved.FullName }
+    } catch { }
   }
-  $fingerprint = @('v1', $Name, $Command, $stamp, $argText, $envText) -join [char]1
-  $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($fingerprint))).ToLowerInvariant()
+  $item = [System.IO.FileInfo]::new($target)
+  if (-not $item.Exists) { $item = $info }
+
   $safeName = $Name -replace '[^A-Za-z0-9._-]', '_'
+  $exeName = [System.IO.Path]::GetFileName($target) -replace '[^A-Za-z0-9._-]', '_'
+  $argKey = if ($Arguments.Count) { ($Arguments -join '_') -replace '[^A-Za-z0-9._-]', '_' } else { 'none' }
+  $envKey = ''
+  if ($Environment -and $Environment.Count -gt 0) {
+    $envKey = '-' + ((($Environment.GetEnumerator() | Sort-Object Name | ForEach-Object { '{0}={1}' -f $_.Name, $_.Value }) -join '_') -replace '[^A-Za-z0-9._=-]', '_')
+  }
+  $cacheName = '{0}-{1}-{2}-{3}-{4}{5}.ps1' -f $safeName, $exeName, $item.Length, $item.LastWriteTimeUtc.Ticks, $argKey, $envKey
 
   $cacheRoot = if ($env:LOCALAPPDATA) {
-    Join-Path $env:LOCALAPPDATA 'PowerShell\profile-cache'
+    [System.IO.Path]::Combine($env:LOCALAPPDATA, 'PowerShell\profile-cache')
   } elseif ($env:XDG_CACHE_HOME) {
-    Join-Path $env:XDG_CACHE_HOME 'powershell-profile'
+    [System.IO.Path]::Combine($env:XDG_CACHE_HOME, 'powershell-profile')
   } elseif ($HOME) {
-    Join-Path $HOME '.cache/powershell-profile'
+    [System.IO.Path]::Combine($HOME, '.cache\powershell-profile')
   } else {
-    Join-Path ([System.IO.Path]::GetTempPath()) 'powershell-profile'
+    [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), 'powershell-profile')
   }
-  $cachePath = Join-Path $cacheRoot ("$safeName-$($hash.Substring(0, 16)).ps1")
+  $cachePath = [System.IO.Path]::Combine($cacheRoot, $cacheName)
 
-  if (Test-Path -LiteralPath $cachePath -PathType Leaf) {
+  if ([System.IO.File]::Exists($cachePath)) {
     try {
       $cached = [System.IO.File]::ReadAllText($cachePath)
       if (-not [string]::IsNullOrEmpty($cached)) { return $cached }
@@ -52,16 +55,20 @@ function _Get-GeneratedScript {
   }
 
   $oldEnv = @{}
-  foreach ($key in $Environment.Keys) {
-    $oldEnv[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
-    [Environment]::SetEnvironmentVariable($key, [string]$Environment[$key], 'Process')
+  if ($Environment) {
+    foreach ($key in $Environment.Keys) {
+      $oldEnv[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+      [Environment]::SetEnvironmentVariable($key, [string]$Environment[$key], 'Process')
+    }
   }
   try {
     $generated = (& $commandInfo @Arguments | Out-String)
     $exitCode = $LASTEXITCODE
   } finally {
-    foreach ($key in $Environment.Keys) {
-      [Environment]::SetEnvironmentVariable($key, $oldEnv[$key], 'Process')
+    if ($Environment) {
+      foreach ($key in $Environment.Keys) {
+        [Environment]::SetEnvironmentVariable($key, $oldEnv[$key], 'Process')
+      }
     }
   }
   if ($exitCode -ne 0 -or [string]::IsNullOrWhiteSpace($generated)) { return '' }
@@ -69,15 +76,17 @@ function _Get-GeneratedScript {
   $tempPath = $null
   try {
     [void][System.IO.Directory]::CreateDirectory($cacheRoot)
-    $tempPath = Join-Path $cacheRoot ("$safeName-$([guid]::NewGuid().ToString('N')).tmp")
+    $tempPath = [System.IO.Path]::Combine($cacheRoot, "$safeName-$([guid]::NewGuid().ToString('N')).tmp")
     [System.IO.File]::WriteAllText($tempPath, $generated, [System.Text.UTF8Encoding]::new($false))
-    Move-Item -LiteralPath $tempPath -Destination $cachePath -Force
-    Get-ChildItem -LiteralPath $cacheRoot -Filter "$safeName-*.ps1" -File -ErrorAction SilentlyContinue |
-      Where-Object { $_.Name -ne (Split-Path $cachePath -Leaf) } |
-      Remove-Item -Force -ErrorAction SilentlyContinue
+    [System.IO.File]::Move($tempPath, $cachePath, $true)
+    foreach ($old in [System.IO.Directory]::GetFiles($cacheRoot, "$safeName-*.ps1")) {
+      if (-not [string]::Equals($old, $cachePath, [System.StringComparison]::OrdinalIgnoreCase)) {
+        try { [System.IO.File]::Delete($old) } catch { }
+      }
+    }
   } catch {
-    if ($tempPath -and (Test-Path -LiteralPath $tempPath)) {
-      Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
+    if ($tempPath -and [System.IO.File]::Exists($tempPath)) {
+      try { [System.IO.File]::Delete($tempPath) } catch { }
     }
   }
 

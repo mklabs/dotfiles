@@ -141,7 +141,7 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 | `tv` | `utils/tv.ps1` (native argument completer) |
 | `choco` | `init/chocolatey.ps1` |
 
-Generated snippets from `starship`, `zoxide`, `gh`, `rex`, and `just` are cached in `%LOCALAPPDATA%\PowerShell\profile-cache` by `_Get-GeneratedScript` (`init/cache.ps1`). The cache key includes the executable path and target, size, timestamp, arguments, and environment, so tool upgrades regenerate automatically.
+Generated snippets from `starship`, `zoxide`, `gh`, `rex`, and `just` are cached in `%LOCALAPPDATA%\PowerShell\profile-cache` by `_Get-GeneratedScript` (`init/cache.ps1`). The cache name includes the command name, executable name, size, timestamp, arguments, and environment, so tool upgrades regenerate automatically.
 
 Heavy modules load lazily: `posh-git` and `DockerCompletion` on the first `git` or `docker` completion, `chocolateyProfile` on the first `choco` completion or `refreshenv`/`Update-SessionEnvironment`, `PSFzf` on the first `Ctrl+f` or `Ctrl+r`, and `Terminal-Icons` on the first formatted file listing (its format file is loaded at startup). The `gh`, `just`, `rex`, `starship`, and `deno` completions also register bootstrap completers and load their scripts on first Tab; the `deno` payload lives in `completions/deno/deno.completions.ps1`.
 
