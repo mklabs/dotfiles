@@ -298,6 +298,7 @@ _lc_serve_main() {
     --min-p 0.0 \
     --presence-penalty 0.0 \
     --repeat-penalty 1.0 \
+    --jinja \
     -rea on \
     --reasoning-effort medium \
     --reasoning-budget 8192 \
@@ -344,6 +345,7 @@ _lc_serve_subagent() {
     --top-p 0.95 \
     --top-k 20 \
     --min-p 0.0 \
+    --jinja \
     -rea on \
     --reasoning-effort low \
     --reasoning-budget 4096 \
