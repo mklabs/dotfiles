@@ -143,7 +143,7 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 
 ## Prompt & shell features
 
-- **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) - `init/prompt.ps1`, config in `starship/` (see `starship/README.md` for the `right`/`pill`/`minimal` clock flavors)
+- **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) - `init/prompt.ps1`, config in `starship/` (see `starship/README.md` for the `right`/`pill`/`pill-right`/`minimal` clock flavors)
 - **Terminal-Icons** file/type icons - `init/prompt.ps1`
 - **PSReadLine** history prediction (ListView; interactive consoles only) - `init/prompt.ps1`
 - **just `try` integration** - runs `just --justfile E:/Projects/Temp/temp/justfile try init --powershell` at startup - `utils/try.ps1`
