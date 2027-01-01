@@ -1,0 +1,99 @@
+# Starship flavor: right-aligned clock with dotted leader
+
+# # Get editor completions based on the config schema
+# "$schema" = 'https://starship.rs/config-schema.json'
+#
+# # Inserts a blank line between shell prompts
+# add_newline = true
+#
+# # Replace the '❯' symbol in the prompt with '➜'
+# [character] # The name of the module we are configuring is 'character'
+# success_symbol = '[➜](bold green)' # The 'success_symbol' segment is being set to '➜' with the color 'bold green'
+#
+# # Disable the package module, hiding it from the prompt completely
+# [package]
+# disabled = true
+
+# ---
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$cmd_duration\
+$fill\
+$time\
+$line_break\
+$python\
+$character"""
+
+[directory]
+style = "blue"
+
+[character]
+success_symbol = "[❯](purple)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
+
+[git_branch]
+format = "[$branch]($style)"
+style = "bright-black"
+
+[git_status]
+format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
+style = "cyan"
+conflicted = "​"
+untracked = "​"
+modified = "​"
+staged = "​"
+renamed = "​"
+deleted = "​"
+stashed = "≡"
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bright-black"
+
+[cmd_duration]
+format = "[$duration]($style) "
+style = "yellow"
+
+[fill]
+symbol = "·"
+style = "bright-black"
+
+[time]
+disabled = false
+format = "[󰥔 $time]($style)"
+style = "bright-black"
+time_format = "%H:%M"
+utc_time_offset = "+2"
+
+[python]
+format = "[$virtualenv]($style) "
+style = "bright-black"
+
+# [timestamp]
+# format = "[$timestamp]($style) "
+# time_format = "%H:%M"
+# style = "bright-black"
+
+[username]
+show_always = true
+format = "[$user]($style)@"
+style_user = "bright-black"
+
+[hostname]
+ssh_only = false
+format = "[$hostname]($style) "
+style = "bright-black"
+
+[hostname.aliases]
+"DESKTOP-TAT57NG" = "desktop-tat57ng"
+# Add each Mac's hostname (the part before the first dot from `hostname`) -> alias:
+# "<macbook-hostname>" = "macbook"
+# "<macmini-hostname>" = "macmini"
+# "<macstudio-hostname>" = "macstudio"
