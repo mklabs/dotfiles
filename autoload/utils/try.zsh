@@ -13,4 +13,8 @@
 #   jt root       # workspace root
 #   jt -
 
-eval "$(just --justfile "$HOME/dev/temp/justfile" try init --zsh --completion combined)"
+JUST_TRY_ROOT="${JUST_TRY_ROOT:-$HOME/dev/temp}"
+
+if (( $+commands[just] && $+commands[node] )) && [[ -f "$JUST_TRY_ROOT/justfile" ]]; then
+  eval "$(JUST_TRY_ROOT="$JUST_TRY_ROOT" just --justfile "$JUST_TRY_ROOT/justfile" try init --zsh --completion combined)"
+fi
