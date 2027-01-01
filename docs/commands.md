@@ -143,6 +143,8 @@ Full Emacs-mode reference, including every stock PSReadLine binding: [`keybindin
 
 Generated snippets from `starship`, `zoxide`, `gh`, `rex`, and `just` are cached in `%LOCALAPPDATA%\PowerShell\profile-cache` by `_Get-GeneratedScript` (`init/cache.ps1`). The cache key includes the executable path and target, size, timestamp, arguments, and environment, so tool upgrades regenerate automatically.
 
+Heavy modules load lazily: `posh-git` and `DockerCompletion` on the first `git` or `docker` completion, `chocolateyProfile` on the first `choco` completion or `refreshenv`/`Update-SessionEnvironment`, `PSFzf` on the first `Ctrl+f` or `Ctrl+r`, and `Terminal-Icons` on the first formatted file listing (its format file is loaded at startup).
+
 ## Prompt & shell features
 
 - **Starship** prompt with Windows Terminal same-directory integration (`Invoke-Starship-PreCommand`) - `init/prompt.ps1`, config in `starship/` (see `starship/README.md` for the `right`/`pill`/`pill-right`/`minimal` clock flavors)

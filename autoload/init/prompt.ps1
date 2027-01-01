@@ -34,7 +34,19 @@ function Invoke-Starship-PreCommand {
 
 # Icons
 # https://github.com/devblackops/Terminal-Icons
-Import-Module Terminal-Icons
+# Preload only the format file so file icons work immediately; the module itself
+# auto-loads on the first formatted file listing.
+$terminalIconsRoot = Join-Path $PSScriptRoot '..\..\Modules\Terminal-Icons'
+if (Test-Path -LiteralPath $terminalIconsRoot) {
+  $terminalIconsVersion = Get-ChildItem -LiteralPath $terminalIconsRoot -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+  if ($terminalIconsVersion) {
+    $terminalIconsFormat = Join-Path $terminalIconsVersion.FullName 'Terminal-Icons.format.ps1xml'
+    if (Test-Path -LiteralPath $terminalIconsFormat) {
+      Update-FormatData -PrependPath $terminalIconsFormat
+    }
+  }
+}
+Remove-Variable terminalIconsRoot, terminalIconsVersion, terminalIconsFormat -ErrorAction SilentlyContinue
 
 # PSReadLine
 # https://github.com/PowerShell/PSReadLine
@@ -51,6 +63,15 @@ if (-not [Console]::IsOutputRedirected) {
 # Fzf
 # https://github.com/junegunn/fzf
 # https://github.com/kelleyma49/PSFzf
-Import-Module PSFzf
-Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+f' -PSReadlineChordReverseHistory 'Ctrl+r'
+# Register lazy key handlers so PSFzf only loads on first use.
+Set-PSReadLineKeyHandler -Key Ctrl+f -BriefDescription 'Fzf Provider Select' -Description 'Run fzf for current provider based on current token' -ScriptBlock {
+  Import-Module PSFzf
+  Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+f' -PSReadlineChordReverseHistory 'Ctrl+r'
+  & (Get-Module PSFzf) { Invoke-FzfPsReadlineHandlerProvider }
+}
+Set-PSReadLineKeyHandler -Key Ctrl+r -BriefDescription 'Fzf Reverse History Select' -Description 'Run fzf to search through PSReadline history' -ScriptBlock {
+  Import-Module PSFzf
+  Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+f' -PSReadlineChordReverseHistory 'Ctrl+r'
+  & (Get-Module PSFzf) { Invoke-FzfPsReadlineHandlerHistory }
+}
 
